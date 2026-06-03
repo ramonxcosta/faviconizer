@@ -1,0 +1,9 @@
+# Conteudo gerado em tempo de execucao
+/temp/*
+!/temp/.gitkeep
+!/temp/.htaccess
+
+# Dependencias e sistema
+/vendor/
+.DS_Store
+Thumbs.db

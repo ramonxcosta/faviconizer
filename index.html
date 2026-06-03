@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faviconizer - Favicons e manifest</title>
+    <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="card">
+    <h1>Faviconizer</h1>
+    <p class="subtitle">Ferramenta simples, construída em PHP, que gera favicons e `site.webmanifest`. Você envia um PNG ou SVG e recebe um pacote .zip com os ícones, o `site.webmanifest` e o trecho de HTML pronto para colar no `&lt;head&gt;` do site.</p>
+
+    <div class="sizes">
+        <span class="size-badge">favicon.ico</span>
+        <span class="size-badge">48×48</span>
+        <span class="size-badge">180×180</span>
+        <span class="size-badge">192×192</span>
+        <span class="size-badge">512×512</span>
+        <span class="size-badge">webmanifest</span>
+    </div>
+
+    <form id="form">
+        <div class="drop-zone" id="drop-zone">
+            <input type="file" name="image" id="image" accept=".png,.svg,image/png,image/svg+xml" required>
+            <div class="drop-icon">🖼️</div>
+            <div class="drop-label">Arraste o PNG ou SVG aqui ou <span>clique para selecionar</span></div>
+            <div id="file-name"></div>
+        </div>
+
+        <button type="submit" id="submit-btn">Gerar ícones</button>
+    </form>
+
+    <div class="message error" id="error" hidden></div>
+
+    <section class="result" id="result" hidden>
+        <a class="download-btn" id="download-btn" download="favicon_package.zip">Baixar pacote (.zip)</a>
+
+        <h2>Arquivos gerados</h2>
+        <ul class="file-list" id="file-list"></ul>
+
+        <div class="snippet-head">
+            <h2>Cole no &lt;head&gt; do seu site</h2>
+            <button type="button" class="copy-btn" id="copy-btn">Copiar</button>
+        </div>
+        <pre class="snippet"><code id="snippet"></code></pre>
+    </section>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
