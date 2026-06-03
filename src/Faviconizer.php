@@ -8,34 +8,34 @@ use GdImage;
 use RuntimeException;
 
 /**
- * Gera os rasters de um conjunto de favicons a partir de uma imagem mestre.
+ * Generates the rasters for a set of favicons from a master image.
  *
- * A classe opera sempre sobre um GdImage de origem (o "mestre"), que pode vir de um arquivo PNG enviado pelo usuario ou de um PNG gerado no navegador a partir de um SVG, ja que a extensao GD nao le SVG diretamente.
+ * The class always works on a source GdImage (the "master"), which can come from a PNG uploaded by the user or from a PNG generated in the browser from an SVG, since the GD extension does not read SVG directly.
  */
 final class Faviconizer
 {
-    /** Tamanhos embutidos dentro do favicon.ico. */
+    /** Sizes embedded inside the favicon.ico. */
     private array $icoSizes = [16, 32, 48];
 
     public function __construct()
     {
         if (!extension_loaded('gd')) {
-            throw new RuntimeException('A extensao GD do PHP e obrigatoria e nao esta habilitada.');
+            throw new RuntimeException('The PHP GD extension is required and is not enabled.');
         }
     }
 
     /**
-     * Carrega um arquivo PNG do disco preservando o canal alfa.
+     * Loads a PNG file from disk, preserving the alpha channel.
      */
     public function loadPngFromFile(string $path): GdImage
     {
         if (!is_file($path)) {
-            throw new RuntimeException("Arquivo nao encontrado: {$path}");
+            throw new RuntimeException("File not found: {$path}");
         }
 
         $img = @imagecreatefrompng($path);
         if ($img === false) {
-            throw new RuntimeException('Falha ao carregar a imagem PNG.');
+            throw new RuntimeException('Failed to load the PNG image.');
         }
 
         imagealphablending($img, true);
@@ -45,13 +45,13 @@ final class Faviconizer
     }
 
     /**
-     * Carrega um PNG a partir de uma string binaria (ex.: data URL decodificado).
+     * Loads a PNG from a binary string (for example, a decoded data URL).
      */
     public function loadPngFromString(string $data): GdImage
     {
         $img = @imagecreatefromstring($data);
         if ($img === false) {
-            throw new RuntimeException('Falha ao decodificar o PNG mestre enviado.');
+            throw new RuntimeException('Failed to decode the uploaded master PNG.');
         }
 
         imagealphablending($img, true);
@@ -61,19 +61,19 @@ final class Faviconizer
     }
 
     /**
-     * Escreve um unico PNG quadrado, redimensionado, no caminho informado.
+     * Writes a single resized, square PNG to the given path.
      */
     public function writePng(GdImage $source, int $size, string $outputPath): void
     {
         $canvas = $this->square($source, $size);
 
         if (!imagepng($canvas, $outputPath)) {
-            throw new RuntimeException("Nao foi possivel escrever o arquivo: {$outputPath}");
+            throw new RuntimeException("Could not write the file: {$outputPath}");
         }
     }
 
     /**
-     * Monta um .ico multi-resolucao e o escreve no caminho informado.
+     * Builds a multi-resolution .ico and writes it to the given path.
      */
     public function writeIco(GdImage $source, string $outputPath): void
     {
@@ -86,12 +86,12 @@ final class Faviconizer
         $ico = $this->buildIcoFile($bitmaps);
 
         if (file_put_contents($outputPath, $ico) === false) {
-            throw new RuntimeException("Nao foi possivel escrever o arquivo: {$outputPath}");
+            throw new RuntimeException("Could not write the file: {$outputPath}");
         }
     }
 
     /**
-     * Redimensiona a origem para um canvas quadrado transparente do tamanho dado.
+     * Resizes the source onto a transparent square canvas of the given size.
      */
     private function square(GdImage $source, int $size): GdImage
     {
@@ -115,9 +115,9 @@ final class Faviconizer
     }
 
     /**
-     * Codifica um GdImage em DIB de 32 bits (BGRA) no formato esperado pelo ICO.
+     * Encodes a GdImage into a 32-bit (BGRA) DIB in the format the ICO expects.
      *
-     * O ICO usa BITMAPINFOHEADER + XOR mask (pixels BGRA de baixo para cima) + AND mask (transparencia por bit, zerada quando se usa alfa de 32 bits).
+     * The ICO uses a BITMAPINFOHEADER plus an XOR mask (BGRA pixels, bottom to top) plus an AND mask (per-bit transparency, left zeroed when 32-bit alpha is used).
      */
     private function encodeDib(GdImage $img, int $size): string
     {
@@ -143,19 +143,19 @@ final class Faviconizer
         for ($y = $height - 1; $y >= 0; $y--) {
             for ($x = 0; $x < $width; $x++) {
                 $rgba  = imagecolorat($img, $x, $y);
-                $alpha = ($rgba >> 24) & 0x7F; // 0 opaco ... 127 transparente
+                $alpha = ($rgba >> 24) & 0x7F; // 0 opaque ... 127 transparent
                 $r     = ($rgba >> 16) & 0xFF;
                 $g     = ($rgba >> 8) & 0xFF;
                 $b     = ($rgba) & 0xFF;
 
-                // Converte alfa de 7 bits (GD) para 8 bits (ICO: 0 transparente, 255 opaco)
+                // Convert 7-bit alpha (GD) to 8-bit (ICO: 0 transparent, 255 opaque)
                 $a = (int) round((127 - $alpha) * 255 / 127);
 
                 $xorMask .= pack('CCCC', $b, $g, $r, $a);
             }
         }
 
-        // AND mask alinhada a 4 bytes por linha. Ignorada com 32 bpp, fica zerada.
+        // AND mask aligned to 4 bytes per row. Ignored at 32 bpp, so it stays zeroed.
         $andRowSize = (int) ceil($width / 8);
         $andRowSize = (int) ceil($andRowSize / 4) * 4;
         $andMask    = str_repeat("\x00", $andRowSize * $height);
@@ -164,7 +164,7 @@ final class Faviconizer
     }
 
     /**
-     * Monta o arquivo .ico completo a partir dos bitmaps DIB indexados por tamanho.
+     * Builds the complete .ico file from the DIB bitmaps indexed by size.
      */
     private function buildIcoFile(array $bitmaps): string
     {

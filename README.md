@@ -1,89 +1,89 @@
 # Faviconizer
 
-Para um site com SEO técnico bem feito, algumas tags de ícones são essenciais, e é isso que essa ferramenta gera!
+A site with solid technical SEO needs a handful of icon tags, and that is exactly what this tool generates!
 
-Ferramenta simples, construída em PHP, que gera favicons e `site.webmanifest`. Você envia um PNG ou SVG e recebe um pacote .zip com os ícones, o `site.webmanifest` e o trecho de HTML pronto para colar no `<head>` do site.
+A small PHP tool that generates favicons and a `site.webmanifest`. You upload a PNG or SVG and get back a .zip with the icons, the `site.webmanifest` and the HTML ready to paste into your site's `<head>`.
 
-**Exemplo de HTML gerado:**
+**Example of the generated HTML:**
 
 ```html
-<!-- A Exigencia do Google para SERP (multiplo de 48px) -->
+<!-- Google Search results (requires a 48px multiple) -->
 <link rel="icon" type="image/png" sizes="48x48" href="/imgs/icons/favicon-48x48.png">
 
-<!-- Apple Touch Icon (para iOS e favoritos do Safari) -->
+<!-- Apple touch icon (iOS home screen and Safari) -->
 <link rel="apple-touch-icon" sizes="180x180" href="/imgs/icons/apple-touch-icon.png">
 
-<!-- Fallback (para navegadores legados e sistemas antigos) -->
+<!-- Fallback for legacy browsers and old systems -->
 <link rel="alternate icon" href="/imgs/icons/favicon.ico">
 
-<!-- Android / Progressive Web App (Manifesto) -->
+<!-- Android and PWA manifest -->
 <link rel="manifest" href="/imgs/icons/site.webmanifest">
 ```
 
-## Arquivos gerados
+## Generated files
 
-Para qualquer envio:
+For any upload:
 
-- `favicon.ico` (multi-resolução: 16, 32 e 48)
+- `favicon.ico` (multi-resolution: 16, 32 and 48)
 - `favicon-48x48.png`
 - `apple-touch-icon.png` (180x180)
 - `android-chrome-192x192.png`
 - `android-chrome-512x512.png`
 - `site.webmanifest`
 
-Apenas quando o envio for um SVG:
+Only when the upload is an SVG:
 
-- `favicon.svg` (o arquivo original, sanitizado)
+- `favicon.svg` (the original file, sanitized)
 
-A linha `<link rel="icon" type="image/svg+xml" ...>` do HTML só aparece no resultado quando você envia um SVG.
+The `<link rel="icon" type="image/svg+xml" ...>` line shows up in the result only when you upload an SVG.
 
-## Requisitos
+## Requirements
 
-- PHP 8.1 ou superior
-- Extensão GD habilitada
-- Extensão Zip habilitada
-- Extensão Fileinfo habilitada
-- Um navegador moderno (a rasterização do SVG acontece no navegador)
+- PHP 8.1 or later
+- GD extension enabled
+- Zip extension enabled
+- Fileinfo extension enabled
+- A modern browser (SVG rasterization happens in the browser)
 
-Não precisa de Imagick. Como a extensão GD não lê SVG, o próprio navegador rasteriza o SVG para um PNG mestre de 512x512 antes do envio. Isso evita dependências extras no servidor.
+Imagick is not required. Since the GD extension does not read SVG, the browser itself rasterizes the SVG into a 512x512 master PNG before the upload. This avoids extra dependencies on the server.
 
-## Estrutura
+## Structure
 
 ```
 faviconizer/
-  index.html             interface de upload e exibição do resultado
-  process.php            recebe o envio, gera os arquivos e o zip
+  index.html             upload interface and result display
+  process.php            receives the upload, generates the files and the zip
   src/
-    Faviconizer.php      classe que gera os PNGs e o .ico
+    Faviconizer.php      class that generates the PNGs and the .ico
   assets/
-    app.css              estilos da interface
-    app.js               rasterização do SVG, envio e exibição
-  temp/                  saída em tempo de execução (fora do controle de versão)
+    app.css              interface styles
+    app.js               SVG rasterization, upload and display
+  temp/                  runtime output (not under version control)
 ```
 
-## Como usar
+## How to use
 
-1. Coloque o projeto em um servidor com PHP (Apache, Nginx/Caddy + PHP-FPM, XAMPP, etc.).
-2. Abra `index.html` pelo servidor (por exemplo, `http://localhost/faviconizer/`).
-3. Envie um PNG ou SVG e clique em "Gerar ícones".
-4. Baixe o pacote `.zip` e copie o HTML exibido.
+1. Put the project on a server with PHP (Apache, Nginx/Caddy + PHP-FPM, XAMPP, etc.).
+2. Open `index.html` through the server (for example, `http://localhost/faviconizer/`).
+3. Upload a PNG or SVG and click "Generate icons".
+4. Download the `.zip` package and copy the HTML shown on screen.
 
-Os arquivos ficam na pasta `temp/`. A cada nova geração, todo o conteúdo anterior de `temp/` é apagado antes de criar os novos arquivos. O zip e o último resultado permanecem ali até a próxima geração.
+The files live in the `temp/` folder. On each new run, everything left in `temp/` is deleted before the new files are created. The zip and the last result stay there until the next run.
 
-## Como o caminho dos ícones é definido
+## How the icon path is set
 
-Os `href` do HTML e os caminhos do `site.webmanifest` usam o prefixo `/imgs/icons`. Para mudar, edite a constante `ICON_BASE_PATH` no topo do `process.php`.
+The HTML `href` values and the `site.webmanifest` paths use the `/imgs/icons` prefix. To change it, edit the `ICON_BASE_PATH` constant at the top of `process.php`.
 
 ## Manifest
 
-O `site.webmanifest` sai com valores de exemplo (`name`, `short_name`, `theme_color` e `background_color`). Ajuste esses campos para o seu site depois de baixar o pacote, ou altere a função `build_manifest` no `process.php`.
+The `site.webmanifest` ships with sample values (`name`, `short_name`, `theme_color` and `background_color`). Adjust those fields for your site after downloading the package, or change the `build_manifest` function in `process.php`.
 
-## Observações
+## Notes
 
-- A pasta `temp/` usa um arquivo único que é limpo a cada geração. Em uso pessoal ou local isso funciona bem. Em um servidor público com vários usuários ao mesmo tempo, uma geração pode apagar o resultado de outra. Nesse caso, vale trocar por subpastas por sessão e uma limpeza periódica.
-- O upload tem limite de 5 MB, definido pela constante `MAX_UPLOAD`.
-- O SVG passa por uma sanitização básica (remoção de `script`, de handlers `on*` e de URIs `javascript:`) antes de ser gravado.
+- The `temp/` folder uses a single file set that is wiped on each run. For personal or local use this works fine. On a public server with several users at once, one run can erase another's result. In that case it is worth switching to per-session subfolders with periodic cleanup.
+- Uploads are capped at 5 MB by the `MAX_UPLOAD` constant.
+- The SVG goes through basic sanitization (removing `script`, `on*` handlers and `javascript:` URIs) before being saved.
 
-## Licença
+## License
 
-MIT. Veja o arquivo `LICENSE`.
+MIT. See the `LICENSE` file.

@@ -14,13 +14,13 @@ const copyBtn    = document.getElementById('copy-btn');
 
 const MASTER_SIZE = 512;
 
-// Selecao de arquivo e drag and drop
+// File selection and drag and drop
 
 input.addEventListener('change', () => {
     fileName.textContent = input.files[0]?.name ?? '';
 });
 
-// Impede o navegador de abrir o arquivo quando ele e solto fora da area.
+// Stop the browser from opening the file when it is dropped outside the area.
 ['dragover', 'drop'].forEach((evt) =>
     window.addEventListener(evt, (e) => e.preventDefault())
 );
@@ -45,7 +45,7 @@ dropZone.addEventListener('drop', (e) => {
         return;
     }
 
-    // Atribui o arquivo solto ao input para reaproveitar a validacao do envio.
+    // Assign the dropped file to the input so the submit validation is reused.
     const transfer = new DataTransfer();
     transfer.items.add(files[0]);
     input.files = transfer.files;
@@ -53,15 +53,15 @@ dropZone.addEventListener('drop', (e) => {
     input.dispatchEvent(new Event('change'));
 });
 
-// Rasterizacao de SVG no navegador
+// SVG rasterization in the browser
 
-// Garante que o SVG tenha width/height para que o canvas o renderize corretamente.
+// Make sure the SVG has width/height so the canvas renders it correctly.
 function normalizeSvg(svgText, size) {
     const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
     const svg = doc.documentElement;
 
     if (svg.nodeName.toLowerCase() !== 'svg') {
-        throw new Error('Arquivo SVG invalido.');
+        throw new Error('Invalid SVG file.');
     }
 
     if (!svg.getAttribute('width') || !svg.getAttribute('height')) {
@@ -82,7 +82,7 @@ function normalizeSvg(svgText, size) {
     return new XMLSerializer().serializeToString(svg);
 }
 
-// Desenha o SVG em um canvas quadrado e devolve o PNG mestre como data URL.
+// Draw the SVG on a square canvas and return the master PNG as a data URL.
 function rasterizeSvg(svgText, size) {
     return new Promise((resolve, reject) => {
         const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
@@ -108,14 +108,14 @@ function rasterizeSvg(svgText, size) {
 
         img.onerror = () => {
             URL.revokeObjectURL(url);
-            reject(new Error('Nao foi possivel renderizar o SVG.'));
+            reject(new Error('Could not render the SVG.'));
         };
 
         img.src = url;
     });
 }
 
-// Envio
+// Submit
 
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -123,7 +123,7 @@ form.addEventListener('submit', async (e) => {
 
     const file = input.files[0];
     if (!file) {
-        showError('Selecione um arquivo PNG ou SVG.');
+        showError('Select a PNG or SVG file.');
         return;
     }
 
@@ -131,7 +131,7 @@ form.addEventListener('submit', async (e) => {
     const isPng = file.type === 'image/png' || /\.png$/i.test(file.name);
 
     if (!isSvg && !isPng) {
-        showError('Formato nao suportado. Envie PNG ou SVG.');
+        showError('Unsupported format. Upload a PNG or SVG.');
         return;
     }
 
@@ -157,7 +157,7 @@ form.addEventListener('submit', async (e) => {
         const json = await res.json();
 
         if (!json.success) {
-            throw new Error(json.error || 'Erro ao gerar os icones.');
+            throw new Error(json.error || 'Could not generate the icons.');
         }
 
         renderResult(json);
@@ -168,10 +168,10 @@ form.addEventListener('submit', async (e) => {
     }
 });
 
-// Resultado
+// Result
 
 function renderResult(data) {
-    // Cache buster: o zip tem sempre o mesmo nome no servidor.
+    // Cache buster: the zip always has the same name on the server.
     downloadBtn.href = data.zipUrl + '?t=' + Date.now();
 
     fileList.innerHTML = '';
@@ -189,19 +189,19 @@ function renderResult(data) {
 copyBtn.addEventListener('click', async () => {
     try {
         await navigator.clipboard.writeText(snippet.textContent);
-        copyBtn.textContent = 'Copiado!';
-        setTimeout(() => (copyBtn.textContent = 'Copiar'), 1500);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
     } catch {
-        copyBtn.textContent = 'Falhou';
-        setTimeout(() => (copyBtn.textContent = 'Copiar'), 1500);
+        copyBtn.textContent = 'Failed';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
     }
 });
 
-// Auxiliares de UI
+// UI helpers
 
 function setLoading(on) {
     submitBtn.disabled = on;
-    submitBtn.textContent = on ? '⏳ Gerando...' : '⚙️ Gerar ícones';
+    submitBtn.textContent = on ? 'Generating...' : 'Generate icons';
 }
 
 function showError(message) {

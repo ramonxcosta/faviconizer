@@ -1,9 +1,9 @@
-# Conteudo gerado em tempo de execucao
+# Runtime-generated content
 /temp/*
 !/temp/.gitkeep
 !/temp/.htaccess
 
-# Dependencias e sistema
+# Dependencies and system
 /vendor/
 .DS_Store
 Thumbs.db

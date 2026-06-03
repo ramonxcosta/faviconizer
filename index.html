@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Faviconizer - Favicons e manifest</title>
+    <title>Faviconizer - Favicons and manifest</title>
     <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
 <div class="card">
     <h1>Faviconizer</h1>
-    <p class="subtitle">Ferramenta simples, construída em PHP, que gera favicons e `site.webmanifest`. Você envia um PNG ou SVG e recebe um pacote .zip com os ícones, o `site.webmanifest` e o trecho de HTML pronto para colar no `&lt;head&gt;` do site.</p>
+    <p class="subtitle">A small PHP tool that generates favicons and a `site.webmanifest`. You upload a PNG or SVG and get back a .zip with the icons, the `site.webmanifest` and the HTML ready to paste into your site's `&lt;head&gt;`.</p>
 
     <div class="sizes">
         <span class="size-badge">favicon.ico</span>
@@ -24,24 +24,24 @@
         <div class="drop-zone" id="drop-zone">
             <input type="file" name="image" id="image" accept=".png,.svg,image/png,image/svg+xml" required>
             <div class="drop-icon">🖼️</div>
-            <div class="drop-label">Arraste o PNG ou SVG aqui ou <span>clique para selecionar</span></div>
+            <div class="drop-label">Drag a PNG or SVG here, or <span>click to select</span></div>
             <div id="file-name"></div>
         </div>
 
-        <button type="submit" id="submit-btn">Gerar ícones</button>
+        <button type="submit" id="submit-btn">Generate icons</button>
     </form>
 
     <div class="message error" id="error" hidden></div>
 
     <section class="result" id="result" hidden>
-        <a class="download-btn" id="download-btn" download="favicon_package.zip">Baixar pacote (.zip)</a>
+        <a class="download-btn" id="download-btn" download="favicon_package.zip">Download package (.zip)</a>
 
-        <h2>Arquivos gerados</h2>
+        <h2>Generated files</h2>
         <ul class="file-list" id="file-list"></ul>
 
         <div class="snippet-head">
-            <h2>Cole no &lt;head&gt; do seu site</h2>
-            <button type="button" class="copy-btn" id="copy-btn">Copiar</button>
+            <h2>Paste into your site's &lt;head&gt;</h2>
+            <button type="button" class="copy-btn" id="copy-btn">Copy</button>
         </div>
         <pre class="snippet"><code id="snippet"></code></pre>
     </section>

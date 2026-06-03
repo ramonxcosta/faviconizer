@@ -8,13 +8,13 @@ use Faviconizer\Faviconizer;
 
 header('Content-Type: application/json; charset=utf-8');
 
-/** Prefixo de caminho usado nos <link> gerados e no manifest. */
+/** Path prefix used in the generated <link> tags and in the manifest. */
 const ICON_BASE_PATH = '/imgs/icons';
 const ZIP_NAME       = 'favicon_package.zip';
 const MAX_UPLOAD     = 5 * 1024 * 1024; // 5 MB
 
 /**
- * Encerra a requisicao com uma resposta JSON de erro.
+ * Ends the request with a JSON error response.
  */
 function fail(string $message, int $status = 400): never
 {
@@ -27,20 +27,20 @@ function fail(string $message, int $status = 400): never
 }
 
 /**
- * Limpa o conteudo anterior de temp/, preservando dotfiles como .gitkeep e .htaccess. Cria a pasta se ela ainda nao existir.
+ * Clears the previous contents of temp/, keeping dotfiles such as .gitkeep and .htaccess. Creates the folder if it does not exist yet.
  */
 function clear_temp(string $dir): void
 {
     if (!is_dir($dir)) {
         if (!mkdir($dir, 0775, true) && !is_dir($dir)) {
-            fail('Nao foi possivel criar a pasta temp.', 500);
+            fail('Could not create the temp folder.', 500);
         }
         return;
     }
 
     foreach (scandir($dir) ?: [] as $entry) {
         if ($entry === '' || $entry[0] === '.') {
-            continue; // preserva .gitkeep e .htaccess
+            continue; // keep .gitkeep and .htaccess
         }
         $path = $dir . '/' . $entry;
         if (is_file($path)) {
@@ -50,7 +50,7 @@ function clear_temp(string $dir): void
 }
 
 /**
- * Sanitizacao basica de SVG: remove scripts, handlers de evento e URIs javascript: antes de gravar o arquivo no pacote.
+ * Basic SVG sanitization: strips scripts, event handlers and javascript: URIs before writing the file into the package.
  */
 function sanitize_svg(string $svg): string
 {
@@ -62,7 +62,7 @@ function sanitize_svg(string $svg): string
 }
 
 /**
- * Decodifica um data URL (ou base64 puro) em bytes.
+ * Decodes a data URL (or plain base64) into bytes.
  */
 function decode_data_url(string $dataUrl): string
 {
@@ -72,14 +72,14 @@ function decode_data_url(string $dataUrl): string
 
     $bin = base64_decode($dataUrl, true);
     if ($bin === false) {
-        fail('PNG mestre invalido.');
+        fail('Invalid master PNG.');
     }
 
     return $bin;
 }
 
 /**
- * Conteudo do site.webmanifest com valores placeholder para o usuario editar.
+ * site.webmanifest contents with placeholder values for the user to edit.
  */
 function build_manifest(): string
 {
@@ -111,7 +111,7 @@ function build_manifest(): string
 }
 
 /**
- * Lista, na ordem de exibicao, os arquivos que compoem o pacote.
+ * Lists the package files in display order.
  */
 function generated_file_list(bool $isSvg): array
 {
@@ -132,13 +132,13 @@ function generated_file_list(bool $isSvg): array
 }
 
 /**
- * Compacta os arquivos gerados em um unico .zip dentro de temp/.
+ * Packs the generated files into a single .zip inside temp/.
  */
 function build_zip(string $zipPath, string $dir, bool $isSvg): void
 {
     $zip = new ZipArchive();
     if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-        fail('Nao foi possivel criar o arquivo .zip.', 500);
+        fail('Could not create the .zip file.', 500);
     }
 
     foreach (generated_file_list($isSvg) as $name) {
@@ -152,7 +152,7 @@ function build_zip(string $zipPath, string $dir, bool $isSvg): void
 }
 
 /**
- * Monta o trecho HTML pronto para colar no <head>. A linha do SVG so entra quando a imagem enviada foi um SVG.
+ * Builds the HTML snippet ready to paste into <head>. The SVG line is only included when the uploaded image was an SVG.
  */
 function build_html_snippet(bool $isSvg): string
 {
@@ -160,21 +160,21 @@ function build_html_snippet(bool $isSvg): string
     $lines = [];
 
     if ($isSvg) {
-        $lines[] = '<!-- O Padrao Moderno (mais leve e nitido para navegadores modernos) -->';
+        $lines[] = '<!-- Modern browsers (lighter and sharper than a raster icon) -->';
         $lines[] = '<link rel="icon" type="image/svg+xml" href="' . $base . '/favicon.svg">';
         $lines[] = '';
     }
 
-    $lines[] = '<!-- A Exigencia do Google para SERP (multiplo de 48px) -->';
+    $lines[] = '<!-- Google Search results (requires a 48px multiple) -->';
     $lines[] = '<link rel="icon" type="image/png" sizes="48x48" href="' . $base . '/favicon-48x48.png">';
     $lines[] = '';
-    $lines[] = '<!-- Apple Touch Icon (para iOS e favoritos do Safari) -->';
+    $lines[] = '<!-- Apple touch icon (iOS home screen and Safari) -->';
     $lines[] = '<link rel="apple-touch-icon" sizes="180x180" href="' . $base . '/apple-touch-icon.png">';
     $lines[] = '';
-    $lines[] = '<!-- Fallback (para navegadores legados e sistemas antigos) -->';
+    $lines[] = '<!-- Fallback for legacy browsers and old systems -->';
     $lines[] = '<link rel="alternate icon" href="' . $base . '/favicon.ico">';
     $lines[] = '';
-    $lines[] = '<!-- Android / Progressive Web App (Manifesto) -->';
+    $lines[] = '<!-- Android and PWA manifest -->';
     $lines[] = '<link rel="manifest" href="' . $base . '/site.webmanifest">';
 
     return implode("\n", $lines);
@@ -182,10 +182,10 @@ function build_html_snippet(bool $isSvg): string
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        fail('Metodo nao permitido.', 405);
+        fail('Method not allowed.', 405);
     }
     if (!extension_loaded('zip')) {
-        fail('A extensao Zip do PHP e obrigatoria e nao esta habilitada.', 500);
+        fail('The PHP Zip extension is required and is not enabled.', 500);
     }
 
     $type      = $_POST['type'] ?? '';
@@ -197,17 +197,17 @@ try {
 
     if ($type === 'png') {
         if (!isset($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK) {
-            fail('Falha no upload do PNG.');
+            fail('PNG upload failed.');
         }
 
         $file = $_FILES['image'];
         if ($file['size'] > MAX_UPLOAD) {
-            fail('Arquivo maior que o limite de 5 MB.');
+            fail('File is larger than the 5 MB limit.');
         }
 
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
         if ($mime !== 'image/png') {
-            fail("O arquivo deve ser PNG (detectado: {$mime}).");
+            fail("The file must be a PNG (detected: {$mime}).");
         }
 
         $source = $generator->loadPngFromFile($file['tmp_name']);
@@ -217,16 +217,16 @@ try {
         $masterPng = $_POST['master_png'] ?? '';
 
         if ($svgRaw === '' || $masterPng === '') {
-            fail('Dados do SVG incompletos.');
+            fail('Incomplete SVG data.');
         }
         if (strlen($svgRaw) > MAX_UPLOAD) {
-            fail('SVG maior que o limite de 5 MB.');
+            fail('SVG is larger than the 5 MB limit.');
         }
 
         $svgMarkup = sanitize_svg($svgRaw);
         $source    = $generator->loadPngFromString(decode_data_url($masterPng));
     } else {
-        fail('Tipo de envio invalido.');
+        fail('Invalid upload type.');
     }
 
     clear_temp($tempDir);
